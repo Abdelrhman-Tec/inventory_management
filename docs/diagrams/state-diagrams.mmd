@@ -1,0 +1,26 @@
+stateDiagram-v2
+    state "Inventory transaction" as TX {
+        [*] --> tx_draft
+        tx_draft --> tx_posted : post
+        tx_draft --> tx_cancelled : cancel
+        tx_posted --> [*]
+        tx_cancelled --> [*]
+    }
+    state "Purchase order" as PO {
+        [*] --> po_draft
+        po_draft --> po_approved : approve
+        po_draft --> po_cancelled : cancel
+        po_approved --> po_cancelled : cancel
+        po_approved --> po_partially_received : needs PC-02
+        po_approved --> po_received : needs PC-02
+        po_partially_received --> po_received : needs PC-02
+    }
+    state "Stock count" as SC {
+        [*] --> sc_draft
+        sc_draft --> sc_counting : start
+        sc_draft --> sc_cancelled : cancel
+        sc_counting --> sc_completed : complete
+        sc_counting --> sc_cancelled : cancel
+        sc_completed --> [*]
+        sc_cancelled --> [*]
+    }

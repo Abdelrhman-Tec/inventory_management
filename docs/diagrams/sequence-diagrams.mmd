@@ -1,0 +1,59 @@
+sequenceDiagram
+    autonumber
+    actor U as Client
+    participant A as API
+    participant S as Service
+    participant D as SQLite
+    Note over U,D: Login (AUTH-01)
+    U->>A: POST /auth/login
+    A->>D: Load user and roles
+    A->>A: Verify password hash
+    A-->>U: 200 token, or 401
+    Note over U,D: Post a transaction (TX-05)
+    U->>A: POST /inventory-transactions/{id}/post
+    A->>S: Authenticate and authorize
+    S->>D: BEGIN IMMEDIATE
+    S->>D: Read header, lines, balances
+    alt already posted
+        S->>D: COMMIT
+        A-->>U: 200 current document
+    else invalid or insufficient stock
+        S->>D: ROLLBACK
+        A-->>U: 409 or 422
+    else valid draft
+        S->>D: UPDATE status to posted
+        S->>D: INSERT stock_movements
+        D->>D: Trigger updates stock_balances
+        S->>D: COMMIT
+        A-->>U: 200 posted document
+    end
+    Note over U,D: Complete a stock count (CNT-07)
+    U->>A: POST /stock-counts/{id}/complete
+    A->>S: Authorize count.complete
+    S->>D: BEGIN IMMEDIATE
+    S->>D: Check for movements since snapshot
+    alt stale
+        S->>D: ROLLBACK
+        A-->>U: 409 COUNT_STALE
+    else current
+        S->>D: Create and post surplus and shortage adjustments
+        S->>D: Mark count completed
+        S->>D: COMMIT
+        A-->>U: 200 completed
+    end
+    Note over U,D: Reverse a posted transaction (TX-07)
+    U->>A: POST /inventory-transactions/{id}/reverse
+    A->>S: Authorize inventory.reverse
+    S->>D: BEGIN IMMEDIATE
+    S->>D: Look up derived reversal ID
+    alt already reversed
+        S->>D: COMMIT
+        A-->>U: 200 existing reversal
+    else enough stock
+        S->>D: Insert opposite document, post, insert movements
+        S->>D: COMMIT
+        A-->>U: 201 reversal
+    else not enough stock
+        S->>D: ROLLBACK
+        A-->>U: 409 INSUFFICIENT_STOCK
+    end

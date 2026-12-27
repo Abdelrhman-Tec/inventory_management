@@ -1,0 +1,32 @@
+flowchart TB
+    client["Client application"] -->|TLS| proxy[Reverse proxy]
+    proxy --> api
+    subgraph server["Backend service: one instance"]
+        api["API layer"]
+        subgraph mods["Modules"]
+            id[Identity]
+            org[Organization]
+            cat[Catalog]
+            sup[Suppliers]
+            inv[Inventory]
+            stk[Stock]
+            pur[Purchasing]
+            cnt[Counting]
+        end
+        repo["Repositories"]
+        api --> mods
+        mods --> repo
+        org --> stk
+        cat --> stk
+        cnt --> inv
+        cnt --> stk
+        inv --> stk
+        inv --> cat
+        inv --> org
+        inv --> sup
+        pur --> cat
+        pur --> sup
+    end
+    repo --> db[("SQLite, WAL")]
+    db -. online backup .-> bk[("Off-host backup")]
+    server -. logs .-> logs[Log files]

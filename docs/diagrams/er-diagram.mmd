@@ -1,0 +1,245 @@
+erDiagram
+    businesses ||--o{ branches : "business_id"
+    branches ||--o{ warehouses : "branch_id"
+    categories |o--o{ categories : "parent_id"
+    businesses ||--o{ categories : "business_id"
+    businesses ||--o{ units : "business_id"
+    units ||--o{ products : "base_unit_id"
+    categories |o--o{ products : "category_id"
+    businesses ||--o{ products : "business_id"
+    products ||--o{ product_variants : "product_id"
+    units |o--o{ product_barcodes : "unit_id"
+    product_variants ||--o{ product_barcodes : "variant_id"
+    units ||--o{ product_unit_conversions : "unit_id"
+    product_variants ||--o{ product_unit_conversions : "variant_id"
+    businesses ||--o{ suppliers : "business_id"
+    suppliers |o--o{ inventory_transactions : "supplier_id"
+    warehouses |o--o{ inventory_transactions : "destination_warehouse_id"
+    warehouses |o--o{ inventory_transactions : "source_warehouse_id"
+    businesses ||--o{ inventory_transactions : "business_id"
+    units ||--o{ inventory_transaction_items : "unit_id"
+    product_variants ||--o{ inventory_transaction_items : "variant_id"
+    inventory_transactions ||--o{ inventory_transaction_items : "transaction_id"
+    product_variants ||--o{ stock_movements : "variant_id"
+    warehouses ||--o{ stock_movements : "warehouse_id"
+    inventory_transaction_items ||--o{ stock_movements : "transaction_item_id"
+    inventory_transactions ||--o{ stock_movements : "transaction_id"
+    product_variants ||--o{ stock_balances : "variant_id"
+    warehouses ||--o{ stock_balances : "warehouse_id"
+    suppliers ||--o{ purchase_orders : "supplier_id"
+    businesses ||--o{ purchase_orders : "business_id"
+    units ||--o{ purchase_order_items : "unit_id"
+    product_variants ||--o{ purchase_order_items : "variant_id"
+    purchase_orders ||--o{ purchase_order_items : "purchase_order_id"
+    warehouses ||--o{ stock_counts : "warehouse_id"
+    businesses ||--o{ stock_counts : "business_id"
+    product_variants ||--o{ stock_count_items : "variant_id"
+    stock_counts ||--o{ stock_count_items : "stock_count_id"
+    businesses ||--o{ users : "business_id"
+    businesses ||--o{ roles : "business_id"
+    roles ||--o{ user_roles : "role_id"
+    users ||--o{ user_roles : "user_id"
+    businesses {
+        TEXT id PK
+        TEXT name
+        TEXT business_type
+        TEXT currency_code
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    branches {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT name
+        TEXT address
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    warehouses {
+        TEXT id PK
+        TEXT branch_id FK
+        TEXT name
+        TEXT code
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    categories {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT parent_id FK
+        TEXT name
+        TEXT description
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    units {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT name
+        TEXT abbreviation
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    products {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT category_id FK
+        TEXT name
+        TEXT description
+        TEXT base_unit_id FK
+        TEXT tracking_type
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+        INTEGER deleted_at
+    }
+    product_variants {
+        TEXT id PK
+        TEXT product_id FK
+        TEXT sku
+        TEXT name
+        INTEGER cost_price_minor
+        INTEGER selling_price_minor
+        INTEGER is_default
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    product_barcodes {
+        TEXT id PK
+        TEXT variant_id FK
+        TEXT barcode UK
+        TEXT unit_id FK
+        INTEGER is_primary
+        INTEGER created_at
+    }
+    product_unit_conversions {
+        TEXT id PK
+        TEXT variant_id FK
+        TEXT unit_id FK
+        REAL conversion_factor
+        INTEGER created_at
+    }
+    suppliers {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT name
+        TEXT phone
+        TEXT email
+        TEXT address
+        TEXT notes
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+        INTEGER deleted_at
+    }
+    inventory_transactions {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT transaction_number
+        TEXT type
+        TEXT status
+        TEXT source_warehouse_id FK
+        TEXT destination_warehouse_id FK
+        TEXT supplier_id FK
+        INTEGER transaction_date
+        TEXT notes
+        INTEGER created_at
+        INTEGER updated_at
+        INTEGER posted_at
+    }
+    inventory_transaction_items {
+        TEXT id PK
+        TEXT transaction_id FK
+        TEXT variant_id FK
+        TEXT unit_id FK
+        REAL quantity
+        REAL base_quantity
+        INTEGER unit_cost_minor
+        TEXT notes
+    }
+    stock_movements {
+        TEXT id PK
+        TEXT transaction_id FK
+        TEXT transaction_item_id FK
+        TEXT warehouse_id FK
+        TEXT variant_id FK
+        REAL quantity
+        INTEGER unit_cost_minor
+        INTEGER created_at
+    }
+    stock_balances {
+        TEXT id PK
+        TEXT warehouse_id FK
+        TEXT variant_id FK
+        REAL quantity
+        INTEGER updated_at
+    }
+    purchase_orders {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT supplier_id FK
+        TEXT order_number
+        TEXT status
+        INTEGER order_date
+        INTEGER expected_date
+        TEXT notes
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    purchase_order_items {
+        TEXT id PK
+        TEXT purchase_order_id FK
+        TEXT variant_id FK
+        REAL quantity
+        TEXT unit_id FK
+        INTEGER unit_cost_minor
+    }
+    stock_counts {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT warehouse_id FK
+        TEXT count_number
+        TEXT status
+        INTEGER count_date
+        TEXT notes
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    stock_count_items {
+        TEXT id PK
+        TEXT stock_count_id FK
+        TEXT variant_id FK
+        REAL system_quantity
+        REAL counted_quantity
+        REAL difference_quantity
+        TEXT notes
+    }
+    users {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT name
+        TEXT username
+        TEXT password_hash
+        INTEGER is_active
+        INTEGER created_at
+        INTEGER updated_at
+    }
+    roles {
+        TEXT id PK
+        TEXT business_id FK
+        TEXT name
+        INTEGER created_at
+    }
+    user_roles {
+        TEXT user_id PK, FK
+        TEXT role_id PK, FK
+    }
+    app_settings {
+        TEXT key PK
+        TEXT value
+        INTEGER updated_at
+    }

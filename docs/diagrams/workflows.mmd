@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph posting["Posting a transaction"]
+        a[Draft] --> b{Valid and enough stock?}
+        b -->|no| c[Rejected, stays draft]
+        b -->|yes| d[Set posted]
+        d --> e[Insert movements]
+        e --> f[Trigger updates balances]
+        f --> g{Wrong document?}
+        g -->|yes| h[Post opposite transaction]
+    end
+    subgraph counting["Stock count"]
+        i[Create count] --> j[Start and snapshot]
+        j --> k[Enter quantities]
+        k --> l{Stock moved since snapshot?}
+        l -->|yes| m[Resnapshot and recount]
+        m --> k
+        l -->|no| n[Post surplus and shortage adjustments]
+        n --> o[Completed]
+    end
+    subgraph purchasing["Purchasing"]
+        p[Draft order] --> q[Approve]
+        q --> r[Goods arrive]
+        r --> s["Separate purchase receipt (no link in v1)"]
+    end
